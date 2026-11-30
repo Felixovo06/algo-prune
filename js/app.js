@@ -151,9 +151,11 @@ function exams() {
 function exam(id) {
   const e = EXAMS.find(x => x.id === id); if (!e) return notFound(); const qs = Q.filter(q => q.set === id), r = recs.get()[id];
   main.append(h('div', 'set-top', `<h1>${e.name}<small class="soft">${e.mins} 分钟 · 100 分 · ${qs.length} 题</small></h1>`));
-  const intro = h('div', 'exam-intro', `<p>${e.note}。开始后计时，过程中不显示答案，交卷后统一评分。解答题对照答案自评：「会了」得满分，「模糊」得一半。</p>${r ? `<p class="soft small">最高分 ${r.best}，最近一次 ${r.last} 分（${fmtDate(r.at)}）</p>` : ''}`);
-  const go = h('button', 'btn pri big', '开始考试'); go.type = 'button'; intro.append(go); main.append(intro);
-  go.onclick = () => { intro.remove(); const run = runner(qs, { exam: true, mins: e.mins, onScore: (S, secs) => { const old = recs.get()[id]; recs.put(id, { best: Math.max(S.got, old?.best ?? 0), last: S.got, at: Date.now(), secs }); } }); main.append(run.el); cleanup = () => run.stop(); };
+  const intro = h('div', 'exam-intro', `<p>${e.note}。</p><p><b>考试</b>：计时 ${e.mins} 分钟，过程中不显示答案，交卷后统一评分。<b>逐题练习</b>：不计时，每做一题就对答案、看解析，不计入成绩。解答题都对照答案自评：「会了」得满分，「模糊」得一半。</p>${r ? `<p class="soft small">最高分 ${r.best}，最近一次 ${r.last} 分（${fmtDate(r.at)}）</p>` : ''}`);
+  const row = h('div', 'row'), go = h('button', 'btn pri big', '开始考试'), pr = h('button', 'btn big', '逐题练习'); go.type = pr.type = 'button'; row.append(go, pr); intro.append(row); main.append(intro);
+  const start = opt => { intro.remove(); const run = runner(qs, opt); main.append(run.el); cleanup = () => run.stop(); };
+  go.onclick = () => start({ exam: true, mins: e.mins, onScore: (S, secs) => { const old = recs.get()[id]; recs.put(id, { best: Math.max(S.got, old?.best ?? 0), last: S.got, at: Date.now(), secs }); } });
+  pr.onclick = () => start({ fresh: true });
 }
 
 /* 错题 */
