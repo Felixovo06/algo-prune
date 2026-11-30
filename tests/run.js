@@ -65,7 +65,7 @@ const bnd = (x, w, v, C) => { const r = A.bound(x, w, v, C); return r === null ?
 const pick = id => { const q = Q.find(x => x.id === id); return q.type === 'choice' ? q.opts[q.a] : q.a; };
 eq(pick('v1-c5'), String(bnd('1', [4, 5, 3], [12, 10, 6], 10)), 'v1-c5');
 eq(pick('v2-c7'), String(bnd('10', [3, 5, 4, 3], [18, 20, 14, 9], 12)), 'v2-c7');
-eq(pick('v2-c4'), '11', 'v2-c4'); eq(pick('v3-c4'), String((a => { let s = 0, b = 0; for (const x of a) { b = b > 0 ? b + x : x; s = Math.max(s, b); } return s; })([-2, 11, -4, 13, -5, -2])), 'v3-c4');
+eq(pick('v2-c4'), '11', 'v2-c4');
 for (const s of ['BDA', 'BCA']) ok(s.length === A.lcs('BADCBA', 'ABCDA').len && sub(s, 'BADCBA') && sub(s, 'ABCDA'), 'v2 lcs ' + s);
 for (const [w, v, C] of [[[2, 3, 4], [6, 12, 10], 6], [[5, 3, 4], [20, 9, 14], 8], [[4, 2, 3], [16, 10, 9], 6]]) { const s2 = A.sortItems(w, v); eq(A.backtrackTrace(s2.w, s2.v, C).best, brute(w, v, C), 'exam knap'); eq(A.bnbTrace(s2.w, s2.v, C).best, brute(w, v, C), 'exam bnb'); }
 eq(A.huffman([['a', 32], ['b', 9], ['c', 7], ['d', 21], ['e', 13], ['f', 18]]).cost, 16 + 29 + 39 + 61 + 100, 'v1 huff');
@@ -76,11 +76,14 @@ eq(A.dijkstra(5, [[1, 2, 4], [1, 3, 9], [1, 5, 15], [2, 3, 3], [2, 4, 8], [3, 4,
   { const w = [4, 2, 5, 3], v = [16, 12, 15, 15], s2 = A.sortItems(w, v); eq(A.backtrackTrace(s2.w, s2.v, 10).best, brute(w, v, 10), 'v4 knap'); eq(A.bnbTrace(s2.w, s2.v, 10).best, brute(w, v, 10), 'v4 bnb'); }
   eq(E.gasStops(7, [0, 1, 2, 3, 4, 5, 1, 6, 6]).length, A.gas(7, [0, 1, 2, 3, 4, 5, 1, 6, 6]), 'v4 gas');
   { const d = [1, 2, 3, 4, 5, 1, 6, 6], pos = [0]; for (const x of d) pos.push(pos.at(-1) + x); let bestk = Infinity; for (let m = 0; m < 1 << 7; m++) { const st = [0]; for (let i = 0; i < 7; i++) if (m >> i & 1) st.push(i + 1); st.push(8); if (st.every((x, i) => !i || pos[x] - pos[st[i - 1]] <= 7)) bestk = Math.min(bestk, st.length - 2); } eq(E.gasStops(7, [0, ...d]).length, bestk, 'v4 gas brute'); }
-  eq(pick('v4-c4'), '4', 'v4 lis'); eq(pick('v4-c5'), '3', 'v4 edit'); eq(pick('v4-c7'), '50', 'v4 frac'); eq(pick('v4-c2'), String(Math.floor(Math.log2(1000)) + 1), 'v4 bin');
-  { const a = [3, 1, 4, 1, 5, 9, 2, 6]; let b = 0; for (let m = 0; m < 1 << a.length; m++) { const x = a.filter((_, i) => m >> i & 1); if (x.every((y, i) => !i || y > x[i - 1])) b = Math.max(b, x.length); } eq(b, 4, 'v4 lis brute'); }
+  eq(pick('v4-c4'), '4', 'v4 lcs'); ok(['BCBA', 'BDAB'].every(z => sub(z, 'ABCBDAB') && sub(z, 'BDCABA')), 'v4 lcs sub'); eq(pick('v4-c5'), '3', 'v4 edit'); eq(pick('v4-c7'), '50', 'v4 frac'); eq(pick('v4-c2'), String(Math.floor(Math.log2(1000)) + 1), 'v4 bin');
+  eq(pick('v3-c4'), String(A.gridMax([[1, 3, 1], [1, 5, 1], [4, 2, 1]]).best), 'v3 grid');
   // 卷五：旅行售货员、背包动态规划
   { const a = [[], [0, 0, 30, 6, 4], [0, 30, 0, 5, 10], [0, 6, 5, 0, 20], [0, 4, 10, 20, 0]]; let b = Infinity; for (const p of [[2, 3, 4], [2, 4, 3], [3, 2, 4], [3, 4, 2], [4, 2, 3], [4, 3, 2]]) { const t = [1, ...p, 1]; b = Math.min(b, t.slice(1).reduce((s, y, i) => s + a[t[i]][y], 0)); } const T = E.tspTrace(a); eq(T.best, b, 'v5 tsp'); eq(T.steps.filter(x => x.type === 'leaf').length + T.steps.filter(x => x.type === 'cut').length >= 4, true, 'v5 tsp steps'); const tour = T.tour.split('-').map(Number); eq(tour.slice(1).reduce((s, y, i) => s + a[tour[i]][y], 0), b, 'v5 tour'); }
-  { const D = E.knapDP([2, 1, 3, 2], [12, 10, 20, 15], 5); eq(D.best, brute([2, 1, 3, 2], [12, 10, 20, 15], 5), 'v5 dp'); eq(D.x.reduce((s, t, i) => s + t * [12, 10, 20, 15][i], 0), D.best, 'v5 dp x'); ok(D.x.reduce((s, t, i) => s + t * [2, 1, 3, 2][i], 0) <= 5, 'v5 dp w'); }
+  { const w = [3, 4, 2], v = [12, 12, 10], s2 = A.sortItems(w, v); eq(A.backtrackTrace(s2.w, s2.v, 7).best, brute(w, v, 7), 'v5 knap'); eq(A.bnbTrace(s2.w, s2.v, 7).best, brute(w, v, 7), 'v5 bnb'); }
+  { const T = E.editTable('SNOWY', 'SUNNY'), memo = new Map(), ed = (i, j) => { if (!i || !j) return i + j; const k = i + ',' + j; if (!memo.has(k)) memo.set(k, Math.min(ed(i - 1, j) + 1, ed(i, j - 1) + 1, ed(i - 1, j - 1) + ('SNOWY'[i - 1] !== 'SUNNY'[j - 1]))); return memo.get(k); }; eq(T.best, ed(5, 5), 'v5 edit'); eq(T.ops.length, T.best, 'v5 edit ops'); let w = [...'SNOWY']; for (const o of [...T.ops].reverse()) { if (o.op === 'rep') w[o.i - 1] = o.b; else if (o.op === 'del') w.splice(o.i - 1, 1); else w.splice(o.i, 0, o.b); } eq(w.join(''), 'SUNNY', 'v5 edit apply'); }
+  // 验收卷只出往年卷和综合卷考过的考点
+  for (const q of E.EXAM_Q) ok(!/棋盘覆盖|大整数|Strassen|循环赛|格雷码|子段和|Kruskal|上升子序列|皇后|批处理|(?<!最优)装载问题|备忘录|最接近点对|整数划分|凸多边形/.test(q.q + (q.opts || []).join() + q.a + q.ex), 'exam scope ' + q.id);
 }
 console.log(`${n} checks, ${bad} failed; 题 ${Q.length}（去重 ${CORE.length}），知识点 ${TOPICS.length}`);
 console.log(`验收卷 ${EXAMS.length} 套 ${EXAM_Q.length} 题`);
