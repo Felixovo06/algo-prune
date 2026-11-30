@@ -56,9 +56,9 @@ for (const q of Q) { ok(plain(q.ex || '').length >= 6, 'no ex ' + q.id); ok(!/�
 const { EXAMS, EXAM_Q } = await import('../js/data/exams.js');
 for (const e of EXAMS) {
   const qs = Q.filter(q => q.set === e.id), sum = k => qs.filter(q => q.no.startsWith(k)).reduce((a, q) => a + q.pts, 0);
-  eq([sum('填空'), sum('选择'), sum('简答'), sum('综合'), qs.reduce((a, q) => a + q.pts, 0)], [20, 20, 15, 45, 100], 'exam pts ' + e.id);
+  eq(Object.keys(e.layout).map(sum), Object.values(e.layout), 'exam layout ' + e.id); eq(qs.reduce((a, q) => a + q.pts, 0), 100, 'exam total ' + e.id); ok(qs.every(q => Object.keys(e.layout).some(k => q.no.startsWith(k))), 'exam sec ' + e.id);
   ok(qs.every(q => q.pts > 0 && !CORE.includes(q)), 'exam pool ' + e.id);
-  ok(qs.filter(q => q.no.startsWith('综合')).some(q => q.t.includes('knapsack')), 'exam knapsack ' + e.id);
+  ok(qs.filter(q => q.no.startsWith('综合')).some(q => q.t.includes('knapsack')) || qs.some(q => q.no.startsWith('大题') && q.t.includes('knapsack')), 'exam knapsack ' + e.id);
 }
 eq(EXAM_Q.length, Q.filter(q => q.set.startsWith('v')).length, 'exam q');
 const bnd = (x, w, v, C) => { const r = A.bound(x, w, v, C); return r === null ? null : Math.round(r * 100) / 100; };
@@ -71,6 +71,17 @@ for (const [w, v, C] of [[[2, 3, 4], [6, 12, 10], 6], [[5, 3, 4], [20, 9, 14], 8
 eq(A.huffman([['a', 32], ['b', 9], ['c', 7], ['d', 21], ['e', 13], ['f', 18]]).cost, 16 + 29 + 39 + 61 + 100, 'v1 huff');
 { const p = [10, 20, 5, 15, 30], f = (a, b) => a === b ? 0 : Math.min(...Array.from({ length: b - a }, (_, t) => f(a, a + t) + f(a + t + 1, b) + p[a - 1] * p[a + t] * p[b])); eq(A.matrixChain(p).best, f(1, 4), 'v3 chain'); }
 eq(A.dijkstra(5, [[1, 2, 4], [1, 3, 9], [1, 5, 15], [2, 3, 3], [2, 4, 8], [3, 4, 2], [3, 5, 10], [4, 5, 3]], 1).d.slice(2), [4, 7, 9, 12], 'v3 dij');
+{ const E = await import('../js/data/exams.js');
+  // 卷四：背包、加油、选择题答案
+  { const w = [4, 2, 5, 3], v = [16, 12, 15, 15], s2 = A.sortItems(w, v); eq(A.backtrackTrace(s2.w, s2.v, 10).best, brute(w, v, 10), 'v4 knap'); eq(A.bnbTrace(s2.w, s2.v, 10).best, brute(w, v, 10), 'v4 bnb'); }
+  eq(E.gasStops(7, [0, 1, 2, 3, 4, 5, 1, 6, 6]).length, A.gas(7, [0, 1, 2, 3, 4, 5, 1, 6, 6]), 'v4 gas');
+  { const d = [1, 2, 3, 4, 5, 1, 6, 6], pos = [0]; for (const x of d) pos.push(pos.at(-1) + x); let bestk = Infinity; for (let m = 0; m < 1 << 7; m++) { const st = [0]; for (let i = 0; i < 7; i++) if (m >> i & 1) st.push(i + 1); st.push(8); if (st.every((x, i) => !i || pos[x] - pos[st[i - 1]] <= 7)) bestk = Math.min(bestk, st.length - 2); } eq(E.gasStops(7, [0, ...d]).length, bestk, 'v4 gas brute'); }
+  eq(pick('v4-c4'), '4', 'v4 lis'); eq(pick('v4-c5'), '3', 'v4 edit'); eq(pick('v4-c7'), '50', 'v4 frac'); eq(pick('v4-c2'), String(Math.floor(Math.log2(1000)) + 1), 'v4 bin');
+  { const a = [3, 1, 4, 1, 5, 9, 2, 6]; let b = 0; for (let m = 0; m < 1 << a.length; m++) { const x = a.filter((_, i) => m >> i & 1); if (x.every((y, i) => !i || y > x[i - 1])) b = Math.max(b, x.length); } eq(b, 4, 'v4 lis brute'); }
+  // 卷五：旅行售货员、背包动态规划
+  { const a = [[], [0, 0, 30, 6, 4], [0, 30, 0, 5, 10], [0, 6, 5, 0, 20], [0, 4, 10, 20, 0]]; let b = Infinity; for (const p of [[2, 3, 4], [2, 4, 3], [3, 2, 4], [3, 4, 2], [4, 2, 3], [4, 3, 2]]) { const t = [1, ...p, 1]; b = Math.min(b, t.slice(1).reduce((s, y, i) => s + a[t[i]][y], 0)); } const T = E.tspTrace(a); eq(T.best, b, 'v5 tsp'); eq(T.steps.filter(x => x.type === 'leaf').length + T.steps.filter(x => x.type === 'cut').length >= 4, true, 'v5 tsp steps'); const tour = T.tour.split('-').map(Number); eq(tour.slice(1).reduce((s, y, i) => s + a[tour[i]][y], 0), b, 'v5 tour'); }
+  { const D = E.knapDP([2, 1, 3, 2], [12, 10, 20, 15], 5); eq(D.best, brute([2, 1, 3, 2], [12, 10, 20, 15], 5), 'v5 dp'); eq(D.x.reduce((s, t, i) => s + t * [12, 10, 20, 15][i], 0), D.best, 'v5 dp x'); ok(D.x.reduce((s, t, i) => s + t * [2, 1, 3, 2][i], 0) <= 5, 'v5 dp w'); }
+}
 console.log(`${n} checks, ${bad} failed; 题 ${Q.length}（去重 ${CORE.length}），知识点 ${TOPICS.length}`);
 console.log(`验收卷 ${EXAMS.length} 套 ${EXAM_Q.length} 题`);
 process.exit(bad ? 1 : 0);

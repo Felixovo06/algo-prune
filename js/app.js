@@ -62,7 +62,7 @@ function learn(id) {
 
 /* 一题一页 + 答题卡 */
 /** 按分值算分：填空按答对的空数；解答题看自评（会了 1，模糊 0.5，不会 0） */
-const SEC = ['填空', '选择', '简答', '综合'], FACT = { ok: 1, mid: .5, no: 0 };
+const SEC = ['填空', '选择', '简答', '综合', '大题'], FACT = { ok: 1, mid: .5, no: 0 };
 function scoreOf(els, qs) {
   const part = Object.fromEntries(SEC.map(k => [k, [0, 0]])); let got = 0, all = 0, wait = 0;
   qs.forEach((q, k) => { const e = els[k], r = e?.result(), p = q.pts || 0, f = !r ? 0 : q.type === 'fill' && r === 'no' && !e.selfed ? e.frac || 0 : FACT[r]; if (q.type === 'open' && !r) wait++; got += p * f; all += p; const sec = SEC.find(x => q.no.startsWith(x)); if (sec) { part[sec][0] += p * f; part[sec][1] += p; } });
@@ -145,8 +145,8 @@ const examCards = () => { const R = recs.get(); return `<div class="exams">${EXA
 function exams() {
   main.append(head('验收卷', '学完以后用来检验：题都是新的，不在日常题池里。按往年卷的题型和分值出题，限时 120 分钟，交卷后自动算分。'));
   main.append(h('div', '', examCards()));
-  const qs = Q.filter(q => q.set === EXAMS[0].id), cnt = k => qs.filter(q => q.no.startsWith(k)), rows = SEC.map(k => [k, cnt(k).length, cnt(k).reduce((a, q) => a + q.pts, 0)]);
-  main.append(h('section', 'sec', `<div class="sec-h"><h2>题型分布</h2></div><p class="soft small">参考 2021–2024 三套往年卷的题型和分值。每套都有一道 0-1 背包大题，它三年都考。</p><div class="tbl"><table class="grid"><tr><th>题型</th>${rows.map(r => `<th>${r[0]}</th>`).join('')}<th>合计</th></tr><tr><td>题数</td>${rows.map(r => `<td>${r[1]}</td>`).join('')}<td>${qs.length}</td></tr><tr><td>分值</td>${rows.map(r => `<td>${r[2]}</td>`).join('')}<td>${rows.reduce((a, r) => a + r[2], 0)}</td></tr></table></div>`));
+  const cols = SEC.filter(k => EXAMS.some(e => e.layout[k])), rows = EXAMS.map(e => { const qs = Q.filter(q => q.set === e.id); return [e.name, ...cols.map(k => { const x = qs.filter(q => q.no.startsWith(k)); return x.length ? `${x.reduce((a, q) => a + q.pts, 0)} 分 · ${x.length} 题` : '—'; })]; });
+  main.append(h('section', 'sec', `<div class="sec-h"><h2>题型分布</h2></div><p class="soft small">卷一到卷三取 2021–2024 三套往年卷的平均分布；卷四照 2023–2024 卷，卷五照 2022–2023 卷的四道大题。题目取材于全部套卷，每套都有 0-1 背包，它三年都考。</p><div class="tbl"><table class="grid"><tr><th>套卷</th>${cols.map(k => `<th>${k}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`));
 }
 function exam(id) {
   const e = EXAMS.find(x => x.id === id); if (!e) return notFound(); const qs = Q.filter(q => q.set === id), r = recs.get()[id];
