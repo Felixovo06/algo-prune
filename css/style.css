@@ -203,3 +203,16 @@ body.immersive .top{background:#0d1017;border-color:#ffffff1c;color-scheme:dark}
 .done p span{white-space:nowrap}.done p{flex-wrap:wrap;justify-content:center}
 .late{color:var(--red);font-weight:700}
 @media (max-width:720px){.nav a,.nav a[aria-current]{min-width:0;padding:4px 6px;font-size:.68rem}.nav .nav-feed,.nav .nav-feed[aria-current]{padding:6px 11px}}
+/* 考前必看 */
+.cr-n{font-weight:700;font-variant-numeric:tabular-nums;background:#0000003d;border-radius:8px;padding:2px 12px}
+.cr-card{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh1);min-width:0;transition:border-color .2s}
+.cr-card.done{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.cr-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between}.cr-h h3{font-size:1.08rem}
+.cr-tags{display:flex;flex-wrap:wrap;gap:5px}.cr-src{font-size:.75rem;padding:1px 8px;border-radius:6px;background:color-mix(in srgb,var(--pen) 10%,transparent);color:var(--pen);white-space:nowrap}.cr-src.ppt{background:var(--wash);color:var(--soft)}
+.cr-card .rich{display:flex;flex-direction:column;gap:10px}.cr-card .rich>*+*{margin-top:0}
+.cr-ok{align-self:flex-start}.cr-card.done .cr-ok{color:var(--green)}
+@media (max-width:720px){.nav a,.nav a[aria-current]{min-width:0;flex:1;padding:4px 2px}.nav .nav-feed,.nav .nav-feed[aria-current]{flex:none;padding:6px 12px}.cr-card{padding:16px}}
+.cr-toc{display:none;gap:8px;flex-wrap:wrap}.cr-toc button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;cursor:pointer}
+.lesson section.step[id^="cr-"]{scroll-margin-top:84px}
+@media (max-width:860px){.cr-toc{display:flex}}
+.nav a{white-space:nowrap}@media (min-width:721px) and (max-width:1000px){.nav{gap:0}.nav a{padding:8px 8px;gap:5px}}
