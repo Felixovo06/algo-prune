@@ -352,6 +352,77 @@ void Backtrack(int i)
             swap(x[i], x[j]);
         }
 }`,
+binarySearch: `int BinarySearch(int a[], int x, int n)
+{   // a[0..n-1] 升序；找到返回下标，否则返回 -1
+    int l = 0, r = n - 1;
+    while (l <= r) {
+        int m = (l + r) / 2;
+        if (x == a[m]) return m;
+        if (x < a[m]) r = m - 1;
+        else l = m + 1;
+    }
+    return -1;
+}`,
+fixedPoint: `int Find(int A[], int low, int high)
+{   // A[1..n] 是互不相同的升序整数，返回某个 A[i]=i 的 i，没有返回 0
+    if (low > high) return 0;
+    int mid = (low + high) / 2;
+    if (A[mid] == mid) return mid;
+    if (A[mid] < mid) return Find(A, mid + 1, high);
+    return Find(A, low, mid - 1);
+}`,
+knapBT: `int n, C, w[20], v[20], cw = 0, cv = 0, bestv = 0;
+double Bound(int i)
+{   // 物品已按 v/w 降序；剩余容量按部分背包贪心装
+    double left = C - cw, b = cv;
+    while (i <= n && w[i] <= left) { left -= w[i]; b += v[i]; i++; }
+    if (i <= n) b += left * v[i] / w[i];     // 最后一件按比例
+    return b;
+}
+void Backtrack(int t)
+{
+    if (t > n) { if (cv > bestv) bestv = cv; return; }
+    if (cw + w[t] <= C) {                    // 约束函数：装第 t 件
+        cw += w[t]; cv += v[t];
+        Backtrack(t + 1);
+        cw -= w[t]; cv -= v[t];              // 恢复现场
+    }
+    if (Bound(t + 1) > bestv)                // 限界函数：不装
+        Backtrack(t + 1);
+}`,
+grid: `int MaxBonus(int reward[][20], int n)
+{   // 只能向右或向下，从 (0,0) 到 (n-1,n-1)
+    int d[20][20];
+    d[0][0] = reward[0][0];
+    for (int j = 1; j < n; j++) d[0][j] = d[0][j-1] + reward[0][j];   // 首行
+    for (int i = 1; i < n; i++) d[i][0] = d[i-1][0] + reward[i][0];   // 首列
+    for (int i = 1; i < n; i++)
+        for (int j = 1; j < n; j++)
+            d[i][j] = max(d[i-1][j], d[i][j-1]) + reward[i][j];
+    return d[n-1][n-1];                       // 时间、空间 O(n²)
+}`,
+activity: `int GreedySelector(int n, int s[], int f[], bool A[])
+{   // 活动已按结束时间 f 升序排好
+    A[1] = true;
+    int j = 1, count = 1;
+    for (int i = 2; i <= n; i++)
+        if (s[i] >= f[j]) { A[i] = true; j = i; count++; }   // 与上一个选中的相容
+        else A[i] = false;
+    return count;
+}`,
+gasFull: `int Greedy(int n, int dist[], int k)
+{   // 满油跑 n 公里；dist[i] 是第 i-1 站到第 i 站，第 k 站是终点
+    int rest = n, count = 0;
+    for (int i = 1; i <= k; i++) {
+        if (dist[i] > n) return -1;          // 无解
+        if (rest < dist[i]) {                // 到不了第 i 站：在第 i-1 站加满
+            count++;
+            rest = n;
+        }
+        rest -= dist[i];
+    }
+    return count;                            // O(k)
+}`,
 };
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const pre = s => `<pre><code>${esc(s)}</code></pre>`;

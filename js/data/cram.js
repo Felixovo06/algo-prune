@@ -1,9 +1,13 @@
-// 考前必看。src 是出处：21/22/23 = 往年卷年份，综一/综二/综三 = 综合卷，课件 = 只在课件里出现、往年没考
+import { code } from './codes.js';
+// 考前OnePage。src 是出处：21/22/23 = 往年卷年份，综一/综二/综三 = 综合卷，课件 = 只在课件里出现、往年没考
 // 每张卡片：t 标题，src 出处，html 内容（沿用讲解页的 note / tip / eg / tbl 样式）
 const tbl = (head, rows) => `<div class="tbl"><table><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 
 export const CRAM = [
-{ id: 'map', name: '考什么', one: '先看往年卷长什么样，再决定先背哪一块。', cards: [
+{ id: 'map', name: '考什么', one: '先看今年怎么考、往年卷长什么样，再决定先背哪一块。', cards: [
+  { t: '今年的分布', src: [], html:
+    '<div class="note"><b>70% 课程基础题 + 30% 伪代码</b><p>基础题就是填空、选择、简答和手算：概念、复杂度、递归方程、背包全流程、哈夫曼、动态规划填表。伪代码要能默写下面「伪代码必会」那一节的十几个算法骨架。</p></div>' +
+    '<div class="tip"><b>怎么分配时间</b><p>七成时间过「大题答题模板」「简答原话」「填空选择高频」「复杂度速查」，三成时间默写伪代码。每个算法先背骨架（循环怎么写、递归在哪里、边界条件），再背复杂度。</p></div>' },
   { t: '往年卷的版式', src: ['21', '22', '23'], html:
     tbl(['卷', '题型和分值', '大题考了什么'], [
       ['2023–2024', '填空 20 · 选择 20 · 简答 20 · 综合 40', '二分搜索代码+递归式；哈夫曼树+贪心选择证明；0-1 背包全流程'],
@@ -72,6 +76,32 @@ export const CRAM = [
   { t: '开放题', src: ['21', '23'], html:
     '<p>每条写 <b>算法思想 → 具体的事 → 二者怎么对应</b>，写两三条，最后加一句局限或反思。</p>' +
     '<ul><li><b>分治</b>：期末复习按知识点拆小块各个击破，再用套卷合起来检验。</li><li><b>动态规划</b>：后一阶段建立在前一阶段的成果上，记下已经解决的子问题不重复做。</li><li><b>回溯</b>：走不通就退回上一步换方向。</li><li><b>贪心的局限</b>：局部最优不等于整体最优。</li></ul>' },
+]},
+
+{ id: 'code', name: '伪代码必会', one: '占 30%。每个算法先背骨架和边界，再背复杂度。C++ 或伪代码都行，能讲清楚就给分。', cards: [
+  { t: '写伪代码的规矩', src: ['21', '23', '综三'], html:
+    '<ol><li><b>函数头</b>写清楚参数：数组、下标范围、返回什么。</li><li><b>第一行注释</b>写前提：数组已升序、物品已按 v/w 降序、活动已按结束时间排序。</li>' +
+    '<li><b>边界</b>先写：递归出口（<code>low &gt; high</code>、<code>t &gt; n</code>），DP 的首行首列。</li><li><b>回溯</b>递归回来要<mark>恢复现场</mark>（减回去、换回来）。</li><li>最后一行写<b>时间复杂度</b>。</li></ol>' +
+    '<p>综合卷三的「算法填空」是挖空的伪代码，骨架背熟了就能填。</p>' },
+  { t: '二分搜索', src: ['21', '23'], html: code('binarySearch') + '<p>T(n)=T(n/2)+1，O(log n)。常见失分：写成 <code>l &lt; r</code>；更新时忘了 ±1。</p>' },
+  { t: '找 A[i]=i（分治）', src: ['综三'], html: code('fixedPoint') + '<p>数组互不相同且升序，A[i]−i 单调不减，所以能二分。调用 <code>Find(A, 1, n)</code>，O(log n)。</p>' },
+  { t: '合并排序', src: ['21', '22'], html: code('mergeSort') + '<p>T(n)=2T(n/2)+n，O(n log n)，最坏也是。</p>' },
+  { t: '快速排序', src: ['21', '综二', '综三'], html: code('quickSort') + '<p>平均 O(n log n)，最坏 O(n²)。随机化：Partition 之前随机选一个下标和 a[p] 交换。</p>' },
+  { t: 'Hanoi 塔', src: ['综二'], html: code('hanoi') + '<p>h(n)=2h(n−1)+1，移动 2ⁿ−1 次。</p>' },
+  { t: '0-1 背包回溯', src: ['21', '22', '23'], html: code('knapBT') + '<p>左子树查约束函数，右子树查限界函数。最坏 O(n·2ⁿ)。</p>' },
+  { t: '排列树回溯：旅行售货员', src: ['23', '综二'], html: code('tsp') + '<p>排列树的固定写法：<code>for j = i..n</code>，先 <code>swap(x[i], x[j])</code>，递归回来再 <code>swap</code> 回去。</p>' },
+  { t: 'm 着色', src: ['综二'], html: code('color') + '<p>m 叉树。OK 查一个儿子 O(n)，一个结点的 m 个儿子共 O(mn)。</p>' },
+  { t: 'LCS', src: ['21'], html: code('lcs') + '<p>O(mn)；b 记方向，LCS 函数倒推输出，O(m+n)。</p>' },
+  { t: '矩阵连乘', src: ['23', '综三'], html: code('matrixChain') + '<p>按链长 r 从小到大填，O(n³)。综合卷三挖的空：<code>C[i,i]=0</code>、<code>j=i+d</code>、转移式、比较更新、答案 <code>C[1,n]</code>。</p>' },
+  { t: '编辑距离', src: ['综二'], html: code('editDist') + '<p>O(mn)。首列 d[i][0]=i（全删），首行 d[0][j]=j（全插）。</p>' },
+  { t: '网格路径最大收益', src: ['22'], html: code('grid') },
+  { t: '加油问题（出发时加满）', src: ['21', '综二'], html: code('gasFull') },
+  { t: '加油问题（出发时油箱为空）', src: ['综三'], html: code('gasEmpty') + '<p>每次加满后开到够不着下一站的那一站再加。O(n)。</p>' },
+  { t: '活动安排', src: ['23'], html: code('activity') + '<p>排好序后 O(n)，加上排序 O(n log n)。</p>' },
+  { t: '哈夫曼编码', src: ['21', '23'], html: code('huffman') + '<p>最小堆，合并 n−1 次，O(n log n)。</p>' },
+  { t: 'Dijkstra', src: ['23', '综二'], html: code('dijkstra') + '<p>O(n²)，边权不能为负。</p>' },
+  { t: 'Floyd', src: ['综三'], html: code('floyd') + '<p>k 在最外层，O(n³)。</p>' },
+  { t: 'Prim', src: ['23'], html: code('prim') + '<p>O(n²)。</p>' },
 ]},
 
 { id: 'say', name: '简答原话', one: '简答题照着这些条目写，关键词不能丢。', cards: [

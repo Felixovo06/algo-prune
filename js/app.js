@@ -26,13 +26,16 @@ function home() {
   const [lr, li] = last.get().split('/'), lt = TOPICS.find(t => t.id === li), ls = SETS.find(x => x.id === li), next = TOPICS.find(t => store.progress(ofTopic(t.id)).done < ofTopic(t.id).length) || TOPICS[0];
   const go = (lr === 'learn' || lr === 'topic') && lt ? [`#/${lr}/${li}`, `接着学：${lt.name}`] : lr === 'set' && ls ? [`#/set/${li}`, `接着刷：${ls.name}`] : [`#/learn/${next.id}`, `开始学：${next.name}`];
   const hero = h('section', 'hero'), left = h('div', 'hero-l', `<h1>算法考试速成</h1><p class="soft">${CORE.length} 道题，${TOPICS.length} 个知识点，从必考的开始。</p><div class="hero-p">${ring(p, 116, '已会')}<dl><div><dt>做过</dt><dd>${p.done}</dd></div><div><dt>会了</dt><dd>${p.ok}</dd></div><div><dt>不会</dt><dd>${bad}</dd></div></dl></div>`);
-  const acts = h('div', 'row'); acts.append(link(go[0], go[1], 'btn pri big'), link('#/cram', '考前必看', 'btn big')); if (bad) acts.append(link('#/wrong', `复习 ${bad} 道错题`, 'btn big')); left.append(acts);
+  const acts = h('div', 'row'); acts.append(link(go[0], go[1], 'btn pri big')); if (bad) acts.append(link('#/wrong', `复习 ${bad} 道错题`, 'btn big')); left.append(acts);
   const deck = h('div', 'deck'), cards = TOPICS.flatMap(t => t.memo.map(m => ({ m, t }))).map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]); let k = 0;
   const mk = x => { const d = h('div', 'dk', `<span class="dk-g">${glyph(x.t.id)}</span><small>${x.t.name}</small><p></p>`); d.style.setProperty('--tc', COLOR[x.t.id]); d.querySelector('p').textContent = x.m; return d; };
   const pile = h('div', 'pile'); for (let i = 0; i < 3; i++) pile.prepend(mk(cards[k++ % cards.length]));
   const flip = () => { const top = pile.lastElementChild; if (top.classList.contains('out')) return; top.classList.add('out'); setTimeout(() => { top.remove(); pile.prepend(mk(cards[k++ % cards.length])); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320); };
   const db = h('div', 'dk-b'); const fb = h('button', 'btn ghost', '换一张'); fb.type = 'button'; fb.onclick = flip; db.append(fb, link('#/feed', icon('feed') + '<span>进抖题</span>', 'btn hot'));
-  pile.onclick = flip; deck.append(pile, db); hero.append(left, deck); main.append(hero);
+  pile.onclick = flip; deck.append(pile, db); hero.append(left, deck);
+  const ks = cramKeys(), G = got.get(), cn = ks.length, cd = ks.filter(k => G[k]).length;
+  const one = h('a', 'onepage', `<span class="op-t"><b>考前OnePage</b><span>70% 基础题 + 30% 伪代码：大题模板、伪代码默写、简答原话、高频概念，一页过完</span></span><span class="op-n"><b>${cd} / ${cn}</b><small>已背</small></span>${icon('right')}`); one.href = '#/cram';
+  main.append(one, hero);
   main.append(h('section', 'sec', `<div class="sec-h"><h2>知识点</h2><a href="#/learn">全部课程${icon('right')}</a></div><div class="covers rail">${TOPICS.map(t => cover(t, `#/learn/${t.id}`)).join('')}</div>`));
   main.append(h('section', 'sec', `<div class="sec-h"><h2>套卷</h2><a href="#/sets">全部套卷${icon('right')}</a></div><div class="papers">${SETS.filter(x => !['ex', 'exam'].includes(x.grp)).map(paper).join('')}</div>`));
   main.append(h('section', 'sec', `<div class="sec-h"><h2>验收卷</h2><a href="#/exams">题型分布${icon('right')}</a></div>${examCards()}`));
@@ -145,7 +148,7 @@ const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.
 const examCards = () => { const R = recs.get(); return `<div class="exams">${EXAMS.map(e => { const r = R[e.id]; return `<a class="exam-card" href="#/exam/${e.id}"><span class="ec-s">${r ? `<b>${r.best}</b><small>最高分</small>` : '<b>—</b><small>未考</small>'}</span><span class="ec-t"><b>${e.name}</b><small>${e.note}</small><small>${r ? `最近一次 ${r.last} 分 · ${fmtDate(r.at)}` : `${e.mins} 分钟 · 100 分`}</small></span></a>`; }).join('')}</div>`; };
 function exams() {
   main.append(head('验收卷', '学完以后用来检验：题都是新的，不在日常题池里。按往年卷的题型和分值出题，限时 120 分钟，交卷后自动算分。'));
-  main.append(h('p', 'soft small', '考前先过一遍 <a href="#/cram">考前必看</a>：大题模板、简答原话和高频概念。'));
+  main.append(h('p', 'soft small', '考前先过一遍 <a href="#/cram">考前OnePage</a>：大题模板、伪代码、简答原话和高频概念。'));
   main.append(h('div', '', examCards()));
   const cols = SEC.filter(k => EXAMS.some(e => e.layout[k])), rows = EXAMS.map(e => { const qs = Q.filter(q => q.set === e.id); return [e.name, ...cols.map(k => { const x = qs.filter(q => q.no.startsWith(k)); return x.length ? `${x.reduce((a, q) => a + q.pts, 0)} 分 · ${x.length} 题` : '—'; })]; });
   main.append(h('section', 'sec', `<div class="sec-h"><h2>题型分布</h2></div><p class="soft small">卷一到卷三取 2021–2024 三套往年卷的平均分布；卷四照 2023–2024 卷，卷五照 2022–2023 卷的四道大题。只出往年卷和综合卷考过的考点，每套都有 0-1 背包，它三年都考。</p><div class="tbl"><table class="grid"><tr><th>套卷</th>${cols.map(k => `<th>${k}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`));
@@ -160,12 +163,13 @@ function exam(id) {
   pr.onclick = () => start({ fresh: true });
 }
 
-/* 考前必看 */
+/* 考前OnePage */
 const got = { get: () => { try { return JSON.parse(localStorage.getItem('prune.cram') || '{}'); } catch { return {}; } }, put: o => { try { localStorage.setItem('prune.cram', JSON.stringify(o)); } catch { /* 忽略 */ } } };
+const cramKeys = () => CRAM.flatMap(s => s.cards.map(c => `${s.id}.${c.t}`));
 const SRC = { 21: '2021', 22: '2022', 23: '2023', 综一: '综合卷一', 综二: '综合卷二', 综三: '综合卷三', 课件: '课件' };
 function cram() {
-  const all = CRAM.flatMap(s => s.cards.map((c, i) => `${s.id}.${i}`)), G = got.get();
-  const hd = h('header', 'lh slim', `<div><h1>考前必看</h1><p>大题模板、简答原话、填空高频概念、复杂度表和易错点。每张卡片标了出处，背熟了点一下打勾。</p><p class="cr-n"></p></div>${glyph('open')}`); hd.style.setProperty('--tc', COLOR.open);
+  const all = cramKeys(), G = got.get();
+  const hd = h('header', 'lh slim', `<div><h1>考前OnePage</h1><p>今年约 70% 课程基础题 + 30% 伪代码。这一页放了大题模板、要默写的伪代码、简答原话、高频概念、复杂度表和易错点。每张卡片标了出处，背熟了点一下打勾。</p><p class="cr-n"></p></div>${glyph('open')}`); hd.style.setProperty('--tc', COLOR.open);
   const count = () => { const n = all.filter(k => G[k]).length; hd.querySelector('.cr-n').textContent = `已背 ${n} / ${all.length}`; }; count();
   const g = h('div', 'lesson'), side = h('aside'); g.append(side);
   const a = h('article'), chips = h('nav', 'cr-toc'); chips.setAttribute('aria-label', '本页目录'); a.append(hd, chips);
@@ -175,7 +179,7 @@ function cram() {
     const chip = h('button', '', s.name); chip.type = 'button'; chips.append(chip);
     nav.onclick = chip.onclick = ev => { ev.preventDefault(); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     s.cards.forEach((c, i) => {
-      const k = `${s.id}.${i}`, card = h('div', 'cr-card' + (G[k] ? ' done' : ''));
+      const k = `${s.id}.${c.t}`, card = h('div', 'cr-card' + (G[k] ? ' done' : ''));
       const tags = c.src.map(x => `<span class="cr-src${x === '课件' ? ' ppt' : ''}">${SRC[x]}</span>`).join('');
       card.append(h('div', 'cr-h', `<h3>${c.t}</h3><span class="cr-tags">${tags}</span>`));
       card.append(h('div', 'rich', c.html));
