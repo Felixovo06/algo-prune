@@ -8,6 +8,7 @@ import { mount as visitors } from './visitors.js';
 import { COLOR, glyph, icon, ring, burst } from './art.js';
 import { watch } from './pretty.js';
 import { CRAM } from './data/cram.js';
+import { typeset } from './viz.js';
 
 const main = document.getElementById('main'), byId = Object.fromEntries(Q.map(q => [q.id, q])), grp = Object.fromEntries(SETS.map(s => [s.id, s.grp])), byGrp = g => SETS.filter(s => s.grp === g);
 const ORDER = ['year', 'paper', 'bank', 'note', 'ex'], ofTopic = t => CORE.filter(q => q.t.includes(t)).sort((a, b) => ORDER.indexOf(grp[a.set]) - ORDER.indexOf(grp[b.set])), ofSet = s => Q.filter(q => q.set === s);
@@ -181,8 +182,9 @@ function cram() {
     s.cards.forEach((c, i) => {
       const k = `${s.id}.${c.t}`, card = h('div', 'cr-card' + (G[k] ? ' done' : ''));
       const tags = c.src.map(x => `<span class="cr-src${x === '课件' ? ' ppt' : ''}">${SRC[x]}</span>`).join('');
-      card.append(h('div', 'cr-h', `<h3>${c.t}</h3><span class="cr-tags">${tags}</span>`));
-      card.append(h('div', 'rich', c.html));
+      card.append(h('div', 'cr-h', `<h3>${typeset(c.t)}</h3><span class="cr-tags">${tags}</span>`));
+      card.append(h('div', 'rich', typeset(typeof c.html === 'function' ? c.html() : c.html)));
+      if (c.demo) { const d = h('details', 'cr-demo', '<summary>动手走一遍（可以换成自己的数据）</summary>'); d.addEventListener('toggle', () => { if (d.open && !d.dataset.on) { d.dataset.on = 1; d.append(mountDemo(c.demo)); } }); card.append(d); }
       const b = h('button', 'btn ghost cr-ok', G[k] ? '已背熟' : '背熟了'); b.type = 'button'; b.setAttribute('aria-pressed', !!G[k]);
       b.onclick = () => { G[k] = !G[k]; if (!G[k]) delete G[k]; got.put(G); card.classList.toggle('done', !!G[k]); b.textContent = G[k] ? '已背熟' : '背熟了'; b.setAttribute('aria-pressed', !!G[k]); count(); };
       card.append(b); sec.append(card);
